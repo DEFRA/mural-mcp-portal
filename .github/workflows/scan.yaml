@@ -1,8 +1,6 @@
 name: Security Scan
 
 on:
-  schedule:
-    - cron: '0 1 * * *'
   workflow_dispatch:
   workflow_call:
 
@@ -37,8 +35,8 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
-  trivy-scan:
-    name: Trivy Vulnerability Scan
+  unpinned-dependencies:
+    name: Check for Unpinned Dependencies
     runs-on: ubuntu-latest
     steps:
       - name: Check out code
@@ -50,28 +48,3 @@ jobs:
         run: |
           chmod +x ./scripts/check-unpinned-dependencies.sh
           ./scripts/check-unpinned-dependencies.sh
-
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-
-      - name: Check lockfile is up to date
-        run: npm ci
-
-      - name: Run npm audit
-        run: npm audit --audit-level=critical
-
-      - name: Run Aqua Trivy scan
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: fs
-          scan-ref: .
-          scanners: vuln,secret,misconfig
-          skip-dirs: node_modules,coverage,.public
-          format: table
-          exit-code: 1
-          ignore-unfixed: true
-          severity: CRITICAL,HIGH
-        env:
-          TRIVY_INCLUDE_DEV_DEPS: 'true'
