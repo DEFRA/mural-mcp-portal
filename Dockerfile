@@ -1,34 +1,36 @@
-ARG PARENT_VERSION=3.0.10-node24.16.0
 ARG PORT=3000
 ARG PORT_DEBUG=9229
 
-FROM defradigital/node-development:${PARENT_VERSION} AS development
-ARG PARENT_VERSION
-LABEL uk.gov.defra.ffc.parent-image=defradigital/node-development:${PARENT_VERSION}
+# Shared base stage. Base images are declared literally in FROM (not via ARG)
+# so Dependabot can see and update them.
+FROM defradigital/node-development:3.2.12-node24.23.0 AS base
+LABEL uk.gov.defra.ffc.parent-image=defradigital/node-development:3.2.12-node24.23.0
 
 ENV TZ="Europe/London"
+
+COPY --chown=node:node --chmod=755 package*.json ./
+RUN npm install --ignore-scripts
+COPY --chown=node:node --chmod=755 . .
+
+FROM base AS development
 
 ARG PORT
 ARG PORT_DEBUG
 ENV PORT=${PORT}
 EXPOSE ${PORT} ${PORT_DEBUG}
 
-COPY --chown=node:node --chmod=755 package*.json ./
-RUN npm install --ignore-scripts
-COPY --chown=node:node --chmod=755 . .
 RUN npm run build
 
 CMD [ "npm", "run", "start:dev" ]
 
-FROM development AS production_build
+FROM base AS production_build
 
 ENV NODE_ENV=production
 
 RUN npm run build
 
-FROM defradigital/node:${PARENT_VERSION} AS production
-ARG PARENT_VERSION
-LABEL uk.gov.defra.ffc.parent-image=defradigital/node:${PARENT_VERSION}
+FROM defradigital/node:3.2.12-node24.23.0 AS production
+LABEL uk.gov.defra.ffc.parent-image=defradigital/node:3.2.12-node24.23.0
 
 ENV TZ="Europe/London"
 
@@ -49,4 +51,3 @@ ENV PORT=${PORT}
 EXPOSE ${PORT}
 
 CMD [ "node", "src" ]
-

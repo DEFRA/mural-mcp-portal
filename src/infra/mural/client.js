@@ -48,14 +48,17 @@ class MuralClient {
    */
   async request (path, options = {}) {
     const method = options.method || 'GET'
+    // fetch rejects a body on GET and HEAD requests, so drop it for those methods
+    const canHaveBody = !['GET', 'HEAD'].includes(method.toUpperCase())
+    const hasBody = canHaveBody && Boolean(options.body)
     const response = await fetch(`${this.baseUrl}${path}`, {
       method,
       headers: {
-        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
         'X-User-Id': options.userId,
         ...options.headers
       },
-      body: options.body ? JSON.stringify(options.body) : undefined
+      body: hasBody ? JSON.stringify(options.body) : undefined
     })
 
     let data = null
