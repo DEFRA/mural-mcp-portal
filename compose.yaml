@@ -1,6 +1,6 @@
 services:
   redis:
-    image: redis:7.2.3-alpine3.18
+    image: redis:7.2.17-alpine3.22@sha256:2f66de68111e64c3927859f158f8e666066dae2b97d9f82770a6f37a5aa1c335
     ports:
       - '6379:6379'
     restart: always
@@ -8,7 +8,7 @@ services:
       - mural-mcp-portal
 
   mural-mcp-mock:
-    image: mockoon/cli:9.8.0
+    image: mockoon/cli:9.11.0@sha256:2cfced3fa6ec1b91b17f7fc13853168f27702b64170557606180517c904df0c4
     command: ['--data', '/data/mural-mcp.json', '--port', '8085']
     volumes:
       - ./mockoon:/data:ro

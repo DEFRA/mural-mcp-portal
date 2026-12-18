@@ -3,7 +3,8 @@
 # This config uses Dependabot native groups to reduce PR volume while keeping
 # updates organised by ecosystem and purpose.
 #
-# Schedule: Dependabot runs weekly on Mondays at 10:00 Europe/London (UTC+1).
+# Schedule: Dependabot runs weekly on Mondays at 10:00 Europe/London for npm and
+# GitHub Actions, and at 10:30 for Docker and Docker Compose images.
 
 version: 2
 
@@ -57,3 +58,40 @@ updates:
 
     cooldown:
       default-days: 7
+
+  # Update Dockerfile base images
+  - package-ecosystem: docker
+    directory: /
+
+    # Wait 7 days after release before raising an update
+    cooldown:
+      default-days: 7
+
+    # Group all base image updates into one PR per run
+    groups:
+      docker:
+        patterns:
+          - '*'
+
+    # Schedule run every Monday, local time
+    schedule:
+      interval: weekly
+      time: '10:30'
+      timezone: 'Europe/London'
+
+  # Update Docker Compose images
+  - package-ecosystem: docker-compose
+    directory: /
+
+    cooldown:
+      default-days: 7
+
+    groups:
+      docker-compose:
+        patterns:
+          - '*'
+
+    schedule:
+      interval: weekly
+      time: '10:30'
+      timezone: 'Europe/London'
